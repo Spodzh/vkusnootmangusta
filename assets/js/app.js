@@ -246,3 +246,23 @@ document.getElementById('order-button').addEventListener('click', () => {
 renderCategories();
 renderProducts();
 renderCart();
+
+// МОБИЛЬНАЯ НАВИГАЦИЯ
+
+const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+const mainNavigation = document.getElementById('main-navigation');
+
+mobileMenuToggle.addEventListener('click', () => {
+    const isOpen = mainNavigation.classList.toggle('open');
+
+    mobileMenuToggle.classList.toggle('active', isOpen);
+    mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+});
+
+mainNavigation.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+        mainNavigation.classList.remove('open');
+        mobileMenuToggle.classList.remove('active');
+        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+    });
+});
