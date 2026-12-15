@@ -1,3 +1,4 @@
+
 import { products, categories } from './data.js';
 import { Cart } from './cart.js';
 
@@ -31,16 +32,37 @@ function renderCategories() {
 
 function renderProducts() {
     const filteredProducts = products.filter(product => {
-        return product.available &&
-            (activeCategory === 'all' ||
-             product.category === activeCategory);
+        return activeCategory === 'all' ||
+            product.category === activeCategory;
     });
 
     productsContainer.innerHTML = filteredProducts.map(product => `
-        <article class="product-card">
+        <article class="product-card ${!product.available ? 'unavailable' : ''}">
 
             <div class="product-image">
-                ${product.emoji}
+
+                <span class="product-emoji">
+                    ${product.emoji}
+                </span>
+
+                <img
+                    src="${product.image}"
+                    alt="${product.name}"
+                    class="product-photo"
+                >
+
+                ${product.badge ? `
+                    <span class="product-badge">
+                        ${product.badge}
+                    </span>
+                ` : ''}
+
+                ${!product.available ? `
+                    <div class="unavailable-label">
+                        Временно нет в наличии
+                    </div>
+                ` : ''}
+
             </div>
 
             <div class="product-info">
@@ -48,21 +70,36 @@ function renderProducts() {
                 <p>${product.description}</p>
 
                 <div class="product-bottom">
-                    <span class="product-price">
+
+                    <div class="product-price">
                         ${product.price} ₽
-                    </span>
+                    </div>
 
                     <button
                         class="add-button"
                         data-add="${product.id}"
+                        ${!product.available ? 'disabled' : ''}
                     >
-                        + Добавить
+                        ${product.available ? '+ Добавить' : 'Недоступно'}
                     </button>
+
                 </div>
             </div>
 
         </article>
     `).join('');
+
+    // Если фотография не загрузилась, оставляем эмодзи
+
+    productsContainer.querySelectorAll('.product-photo').forEach(image => {
+        image.addEventListener('load', () => {
+            image.classList.add('loaded');
+        });
+
+        image.addEventListener('error', () => {
+            image.style.display = 'none';
+        });
+    });
 
     if (!filteredProducts.length) {
         productsContainer.innerHTML =
@@ -73,9 +110,7 @@ function renderProducts() {
 // ДОБАВЛЕНИЕ В КОРЗИНУ
 
 function addToCart(id) {
-    const product = products.find(
-        item => item.id === id
-    );
+    const product = products.find(item => item.id === id);
 
     if (!product || !product.available) return;
 
@@ -117,7 +152,7 @@ function renderCart() {
     `).join('');
 }
 
-// КНОПКИ КАТЕГОРИЙ
+// ПЕРЕКЛЮЧЕНИЕ КАТЕГОРИЙ
 
 categoriesContainer.addEventListener('click', event => {
     const button = event.target.closest('[data-category]');
@@ -130,7 +165,7 @@ categoriesContainer.addEventListener('click', event => {
     renderProducts();
 });
 
-// КНОПКИ ТОВАРОВ
+// ДОБАВЛЕНИЕ ТОВАРОВ
 
 productsContainer.addEventListener('click', event => {
     const button = event.target.closest('[data-add]');
@@ -140,7 +175,7 @@ productsContainer.addEventListener('click', event => {
     addToCart(Number(button.dataset.add));
 });
 
-// УПРАВЛЕНИЕ КОЛИЧЕСТВОМ
+// ИЗМЕНЕНИЕ КОЛИЧЕСТВА
 
 cartItemsContainer.addEventListener('click', event => {
     const plus = event.target.closest('[data-plus]');
@@ -157,11 +192,13 @@ cartItemsContainer.addEventListener('click', event => {
     renderCart();
 });
 
-// ОТКРЫТИЕ И ЗАКРЫТИЕ КОРЗИНЫ
+// ОТКРЫТИЕ КОРЗИНЫ
 
 document.getElementById('cart-toggle').addEventListener('click', () => {
     cartOverlay.classList.add('open');
 });
+
+// ЗАКРЫТИЕ КОРЗИНЫ
 
 document.getElementById('cart-close').addEventListener('click', () => {
     cartOverlay.classList.remove('open');
@@ -188,96 +225,24 @@ document.getElementById('order-button').addEventListener('click', () => {
         return;
     }
 
-    // Пока только демонстрация.
-    // Позже здесь будет отправка заказа на сервер
-    // и уведомление в Telegram.
+    const comment = document.getElementById('order-comment').value.trim();
 
     alert(
         'Отлично, ' + name + '!\n' +
-        'Корзина работает, но отправка заказов ' +
-        'пока ещё не подключена.'
+        'Сумма заказа: ' + cart.getTotal() + ' ₽\n' +
+        'Отправка заказов в Telegram появится на следующем этапе.'
     );
+
+    console.log('Заказ:', {
+        name,
+        comment,
+        items: cart.items,
+        total: cart.getTotal()
+    });
 });
 
 // ЗАПУСК САЙТА
 
 renderCategories();
-function renderProducts() {
-    const filteredProducts = products.filter(product => {
-        return activeCategory === 'all' ||
-            product.category === activeCategory;
-    });
-
-    productsContainer.innerHTML = filteredProducts.map(product => `
-        <article class="product-card ${!product.available ? 'unavailable' : ''}">
-
-            <div class="product-image">
-
-                <span class="product-emoji">
-                    ${product.emoji}
-                </span>
-
-                <img
-                    src="${product.image}"
-                    alt="${product.name}"
-                    class="product-photo"
-                >
-
-                ${product.badge ? `
-                    <span class="product-badge">
-                        ${product.badge}
-                    </span>
-                ` : ''}
-
-                ${!product.available ? `
-                    <div class="unavailable-label">
-                        Временно нет в наличии
-                    </div>
-                ` : ''}
-
-            </div>
-
-            <div class="product-info">
-
-                <h3>${product.name}</h3>
-
-                <p>${product.description}</p>
-
-                <div class="product-bottom">
-
-                    <div class="product-price">
-                        ${product.price} ₽
-                    </div>
-
-                    <button
-                        class="add-button"
-                        data-add="${product.id}"
-                        ${!product.available ? 'disabled' : ''}
-                    >
-                        ${product.available ? '+ Добавить' : 'Недоступно'}
-                    </button>
-
-                </div>
-
-            </div>
-
-        </article>
-    `).join('');
-
-    // Если фотографии пока нет, показываем эмодзи.
-    productsContainer.querySelectorAll('.product-photo').forEach(image => {
-        image.addEventListener('load', () => {
-            image.classList.add('loaded');
-        });
-
-        image.addEventListener('error', () => {
-            image.style.display = 'none';
-        });
-    });
-
-    if (!filteredProducts.length) {
-        productsContainer.innerHTML =
-            '<p>В этой категории пока ничего нет.</p>';
-    }
-}
+renderProducts();
 renderCart();
