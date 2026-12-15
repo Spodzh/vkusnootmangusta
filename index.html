@@ -1,13 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Вкусно от мангуста</title>
-    <meta name="description" content="Домашний ресторан Вкусно от мангуста. Заказывай любимые блюда!">
+    <title>Вкусно от мангуста — домашний ресторан</title>
+    <meta name="description" content="Домашний ресторан Родиона. Вкусная еда, приготовленная с душой!">
 
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css?v=4">
 
     <script type="module" src="assets/js/app.js?v=3"></script>
 </head>
@@ -17,17 +22,19 @@
         <div class="container header-content">
 
             <a href="#" class="logo">
-                <span class="logo-icon">🐾</span>
-                <span>Вкусно от <b>мангуста</b></span>
+                <span class="logo-mark">🐾</span>
+                <span class="logo-name">Вкусно от <b>мангуста</b></span>
             </a>
 
             <nav class="navigation">
                 <a href="#menu">Меню</a>
                 <a href="#about">О ресторане</a>
+                <a href="#management">Наша команда</a>
             </nav>
 
             <button class="cart-button" id="cart-toggle">
-                🛒 Корзина
+                <span class="cart-icon">🛒</span>
+                <span>Корзина</span>
                 <span id="cart-count">0</span>
             </button>
 
@@ -36,41 +43,134 @@
 
     <main>
 
+        <!-- HERO -->
+
         <section class="hero">
             <div class="container hero-content">
 
                 <div class="hero-text">
-                    <span class="hero-label">🍽️ Домашний ресторан</span>
+
+                    <div class="hero-label">
+                        <span class="status-dot"></span>
+                        ДОМАШНИЙ РЕСТОРАН
+                    </div>
 
                     <h1>
-                        Вкусно, как дома.<br>
-                        <span>От мангуста!</span>
+                        Вкусно,<br>
+                        как дома.<br>
+                        <span>С душой от мангуста.</span>
                     </h1>
 
-                    <p>
-                        Хорошая еда, вкусные напитки
-                        и немного мангустового волшебства.
+                    <p class="hero-description">
+                        Здесь готовят не просто еду.
+                        Здесь создают маленькие поводы
+                        порадовать себя.
                     </p>
 
-                    <a href="#menu" class="primary-button">
-                        Посмотреть меню →
-                    </a>
+                    <div class="hero-actions">
+                        <a href="#menu" class="primary-button">
+                            Выбрать блюда <span>→</span>
+                        </a>
+
+                        <a href="#about" class="secondary-button">
+                            Наша история
+                        </a>
+                    </div>
+
+                    <div class="hero-note">
+                        <span>✦</span>
+                        С любовью приготовлено. С удовольствием съедено.
+                    </div>
+
                 </div>
 
-                <div class="hero-image">
-                    <div class="hero-emoji">🍲</div>
+                <div class="hero-visual">
+
+                    <div class="hero-image-frame">
+                        <img
+                            src="assets/images/mascot/mongoose-chef.png"
+                            alt="Мангуст — шеф-повар ресторана"
+                            class="hero-mongoose"
+                        >
+
+                        <div class="hero-image-caption">
+                            <span class="caption-icon">🐾</span>
+                            <div>
+                                <strong>Главный по вкусностям</strong>
+                                <small>Наш фирменный шеф</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-decoration hero-decoration-one">✳</div>
+                    <div class="hero-decoration hero-decoration-two">✦</div>
+
+                    <div class="hero-sticker">
+                        <span>ГОТОВИМ</span>
+                        <strong>С душой</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="hero-bottom-line"></div>
+        </section>
+
+
+        <!-- ADVANTAGES -->
+
+        <section class="advantages">
+            <div class="container advantages-grid">
+
+                <div class="advantage">
+                    <span class="advantage-icon">🍳</span>
+                    <div>
+                        <strong>Домашняя кухня</strong>
+                        <small>Просто, вкусно и с душой</small>
+                    </div>
+                </div>
+
+                <div class="advantage">
+                    <span class="advantage-icon">❤️</span>
+                    <div>
+                        <strong>С любовью</strong>
+                        <small>Каждое блюдо особенное</small>
+                    </div>
+                </div>
+
+                <div class="advantage">
+                    <span class="advantage-icon">🐾</span>
+                    <div>
+                        <strong>Под контролем мангуста</strong>
+                        <small>За качество отвечает шеф</small>
+                    </div>
                 </div>
 
             </div>
         </section>
 
+
+        <!-- MENU -->
+
         <section class="menu-section" id="menu">
             <div class="container">
 
+                <div class="section-topline">
+                    <span class="eyebrow">НАША КУХНЯ</span>
+                    <span class="section-number">01 / МЕНЮ</span>
+                </div>
+
                 <div class="section-heading">
-                    <span class="section-label">Наш ассортимент</span>
-                    <h2>Что будем заказывать?</h2>
-                    <p>Выбирай что-нибудь вкусненькое.</p>
+                    <div>
+                        <h2>Что сегодня <span>вкусненького?</span></h2>
+                        <p>Выбирай то, что поднимает настроение.</p>
+                    </div>
+
+                    <div class="menu-side-note">
+                        <span>✳</span>
+                        Хороший день<br>начинается с еды
+                    </div>
                 </div>
 
                 <div class="categories" id="categories">
@@ -81,37 +181,169 @@
                     <!-- Блюда создаются через JavaScript -->
                 </div>
 
+                <div class="menu-bottom-note">
+                    <span>🐾</span>
+                    <p>Не нашёл, что искал? Загляни к нам чуть позже — мангуст уже что-то готовит.</p>
+                </div>
+
             </div>
         </section>
 
+
+        <!-- ABOUT -->
+
         <section class="about-section" id="about">
-            <div class="container about-content">
-                <span class="about-emoji">🐾</span>
-                <h2>Кто такой мангуст?</h2>
-                <p>
-                    Главный по вкусностям, повелитель кухни
-                    и человек, который всегда знает,
-                    чем накормить голодного.
-                </p>
+            <div class="container about-layout">
+
+                <div class="about-image">
+                    <img
+                        src="assets/images/mascot/mongoose-chef.png"
+                        alt="Фирменный мангуст"
+                        loading="lazy"
+                    >
+
+                    <div class="about-image-tag">
+                        <span>🐾</span>
+                        СВОЙ СРЕДИ СВОИХ
+                    </div>
+                </div>
+
+                <div class="about-content">
+
+                    <span class="eyebrow">02 / НАША ИСТОРИЯ</span>
+
+                    <h2>
+                        Не просто ресторан.<br>
+                        <span>Своя атмосфера.</span>
+                    </h2>
+
+                    <p>
+                        «Вкусно от мангуста» — место, где всё
+                        начинается с простого желания:
+                        накормить вкусно и по-домашнему.
+                    </p>
+
+                    <p>
+                        За кухней присматривает наш необычный
+                        талисман — мангуст. Он следит, чтобы
+                        никто не ушёл голодным, а настроение
+                        всегда было на высоте.
+                    </p>
+
+                    <div class="about-signature">
+                        <span>Сделано с любовью</span>
+                        <strong>Команда мангуста <span>♥</span></strong>
+                    </div>
+
+                </div>
+
             </div>
         </section>
+
+
+        <!-- MANAGEMENT -->
+
+        <section class="management-section" id="management">
+            <div class="container">
+
+                <div class="management-heading">
+                    <span class="eyebrow">03 / РУКОВОДСТВО</span>
+                    <h2>За всем этим <span>стоит человек.</span></h2>
+                    <p>Знакомьтесь — тот, кто здесь главный.</p>
+                </div>
+
+                <div class="manager-card">
+
+                    <div class="manager-photo">
+                        <img
+                            src="assets/images/rodion-manager.png"
+                            alt="Родион — главный управляющий"
+                            loading="lazy"
+                        >
+
+                        <div class="manager-photo-label">
+                            <span>👑</span>
+                            ГЛАВНЫЙ
+                        </div>
+                    </div>
+
+                    <div class="manager-info">
+
+                        <span class="manager-role">ГЛАВНЫЙ УПРАВЛЯЮЩИЙ</span>
+
+                        <h3>Родион<span>.</span></h3>
+
+                        <p>
+                            Человек, который держит всё под контролем.
+                            Следит за порядком, принимает важные решения
+                            и руководит всем рестораном.
+                        </p>
+
+                        <div class="manager-quote">
+                            «В моём ресторане всё должно быть вкусно.
+                            И точка».
+                        </div>
+
+                        <div class="manager-signature">
+                            <span>С уважением,</span>
+                            <strong>Родион 👑</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+            <div class="container">
+
+                <div class="footer-main">
+
+                    <a href="#" class="logo footer-logo">
+                        <span class="logo-mark">🐾</span>
+                        <span class="logo-name">Вкусно от <b>мангуста</b></span>
+                    </a>
+
+                    <p>
+                        Домашняя кухня с характером.<br>
+                        Под присмотром Родиона и мангуста.
+                    </p>
+
+                    <a href="#menu" class="footer-link">
+                        Вернуться к меню ↑
+                    </a>
+
+                </div>
+
+                <div class="footer-bottom">
+                    <span>© 2026 Вкусно от мангуста</span>
+                    <span>Приготовлено с любовью 🐾</span>
+                </div>
+
+            </div>
+        </footer>
 
     </main>
 
-    <footer class="footer">
-        <div class="container">
-            <p>© 2026 Вкусно от мангуста</p>
-            <span>Приготовлено с любовью 🐾</span>
-        </div>
-    </footer>
 
-    <!-- Корзина -->
+    <!-- CART -->
+
     <div class="cart-overlay" id="cart-overlay">
+
         <div class="cart-panel">
 
             <div class="cart-header">
-                <h2>Твоя корзина</h2>
-                <button id="cart-close" class="close-button">✕</button>
+                <div>
+                    <span class="eyebrow">ВАШ ВЫБОР</span>
+                    <h2>Корзина</h2>
+                </div>
+
+                <button id="cart-close" class="close-button" aria-label="Закрыть корзину">✕</button>
             </div>
 
             <div class="cart-items" id="cart-items">
@@ -119,10 +351,13 @@
             </div>
 
             <div class="cart-footer">
+
                 <div class="cart-total">
-                    <span>Итого:</span>
+                    <span>Итого</span>
                     <strong id="cart-total">0 ₽</strong>
                 </div>
+
+                <label class="cart-label" for="customer-name">Как к тебе обращаться?</label>
 
                 <input
                     type="text"
@@ -131,18 +366,24 @@
                     maxlength="40"
                 >
 
+                <label class="cart-label" for="order-comment">Комментарий к заказу</label>
+
                 <textarea
                     id="order-comment"
-                    placeholder="Комментарий к заказу (необязательно)"
+                    placeholder="Пожелания к заказу (необязательно)"
                     maxlength="300"
                 ></textarea>
 
                 <button class="primary-button order-button" id="order-button">
-                    Оформить заказ
+                    Оформить заказ <span>→</span>
                 </button>
+
+                <p class="cart-footnote">🐾 Спасибо, что выбираешь нас!</p>
+
             </div>
 
         </div>
+
     </div>
 
 </body>
