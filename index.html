@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Вкусно от мангуста</title>
+    <meta name="description" content="Домашний ресторан Вкусно от мангуста. Заказывай любимые блюда!">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-content">
+
+            <a href="#" class="logo">
+                <span class="logo-icon">🐾</span>
+                <span>Вкусно от <b>мангуста</b></span>
+            </a>
+
+            <nav class="navigation">
+                <a href="#menu">Меню</a>
+                <a href="#about">О ресторане</a>
+            </nav>
+
+            <button class="cart-button" id="cart-toggle">
+                🛒 Корзина
+                <span id="cart-count">0</span>
+            </button>
+
+        </div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <div class="container hero-content">
+
+                <div class="hero-text">
+                    <span class="hero-label">🍽️ Домашний ресторан</span>
+
+                    <h1>
+                        Вкусно, как дома.<br>
+                        <span>От мангуста!</span>
+                    </h1>
+
+                    <p>
+                        Хорошая еда, вкусные напитки
+                        и немного мангустового волшебства.
+                    </p>
+
+                    <a href="#menu" class="primary-button">
+                        Посмотреть меню →
+                    </a>
+                </div>
+
+                <div class="hero-image">
+                    <div class="hero-emoji">🍲</div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="menu-section" id="menu">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="section-label">Наш ассортимент</span>
+                    <h2>Что будем заказывать?</h2>
+                    <p>Выбирай что-нибудь вкусненькое.</p>
+                </div>
+
+                <div class="categories" id="categories">
+                    <!-- Категории создаются через JavaScript -->
+                </div>
+
+                <div class="products-grid" id="products">
+                    <!-- Блюда создаются через JavaScript -->
+                </div>
+
+            </div>
+        </section>
+
+        <section class="about-section" id="about">
+            <div class="container about-content">
+                <span class="about-emoji">🐾</span>
+                <h2>Кто такой мангуст?</h2>
+                <p>
+                    Главный по вкусностям, повелитель кухни
+                    и человек, который всегда знает,
+                    чем накормить голодного.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Вкусно от мангуста</p>
+            <span>Приготовлено с любовью 🐾</span>
+        </div>
+    </footer>
+
+    <!-- Корзина -->
+    <div class="cart-overlay" id="cart-overlay">
+        <div class="cart-panel">
+
+            <div class="cart-header">
+                <h2>Твоя корзина</h2>
+                <button id="cart-close" class="close-button">✕</button>
+            </div>
+
+            <div class="cart-items" id="cart-items">
+                <!-- Товары корзины -->
+            </div>
+
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Итого:</span>
+                    <strong id="cart-total">0 ₽</strong>
+                </div>
+
+                <input
+                    type="text"
+                    id="customer-name"
+                    placeholder="Твоё имя"
+                    maxlength="40"
+                >
+
+                <textarea
+                    id="order-comment"
+                    placeholder="Комментарий к заказу (необязательно)"
+                    maxlength="300"
+                ></textarea>
+
+                <button class="primary-button order-button" id="order-button">
+                    Оформить заказ
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
