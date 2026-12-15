@@ -1,10 +1,23 @@
 
-import { products, categories } from './data.js';
+import { categories } from './data.js';
 import { Cart } from './cart.js';
+
+// ==========================================
+// НАСТРОЙКИ
+// ==========================================
+
+const API_URL = 'https://vkusnootmangusta.ernest-chanel.workers.dev/api/products';
 
 const cart = new Cart();
 
+let products = [];
 let activeCategory = 'all';
+let isLoading = true;
+let loadError = false;
+
+// ==========================================
+// ЭЛЕМЕНТЫ СТРАНИЦЫ
+// ==========================================
 
 const productsContainer = document.getElementById('products');
 const categoriesContainer = document.getElementById('categories');
@@ -15,79 +28,216 @@ const cartItemsContainer = document.getElementById('cart-items');
 const cartCount = document.getElementById('cart-count');
 const cartTotal = document.getElementById('cart-total');
 
-// ОТОБРАЖЕНИЕ КАТЕГОРИЙ
+// ==========================================
+// БЕЗОПАСНОЕ ОТОБРАЖЕНИЕ ТЕКСТА
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+function safeImageURL(value) {
+    try {
+        const url = new URL(value, window.location.href);
+
+        if (url.protocol === 'https:' || url.protocol === 'http:') {
+            return url.href;
+        }
+    } catch (error) {
+        // Некорректная ссылка
+    }
+
+    return '';
+}
+
+// ==========================================
+// ЗАГРУЗКА МЕНЮ ИЗ CLOUDFLARE
+// ==========================================
+
+async function loadProducts() {
+    isLoading = true;
+    loadError = false;
+
+    renderProducts();
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'GET',
+            cache: 'no-store'
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ошибка сервера: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error('Сервер вернул некорректное меню');
+        }
+
+        products = data.map(product => ({
+            ...product,
+            id: Number(product.id),
+            price: Number(product.price),
+            available: Boolean(product.available),
+            emoji: product.emoji || '🍽️',
+            image: product.image || product.image_url || '',
+            badge: product.badge || '',
+            description: product.description || ''
+        }));
+
+        isLoading = false;
+        loadError = false;
+
+        renderCategories();
+        renderProducts();
+
+    } catch (error) {
+        console.error('Ошибка загрузки меню:', error);
+
+        isLoading = false;
+        loadError = true;
+
+        renderProducts();
+    }
+}
+
+// ==========================================
+// КАТЕГОРИИ
+// ==========================================
 
 function renderCategories() {
     categoriesContainer.innerHTML = categories.map(category => `
         <button
             class="category-button ${activeCategory === category.id ? 'active' : ''}"
-            data-category="${category.id}"
+            data-category="${escapeHTML(category.id)}"
         >
-            ${category.name}
+            ${escapeHTML(category.name)}
         </button>
     `).join('');
 }
 
-// ОТОБРАЖЕНИЕ БЛЮД
+// ==========================================
+// КАРТОЧКИ БЛЮД
+// ==========================================
 
 function renderProducts() {
+
+    if (isLoading) {
+        productsContainer.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px 20px;">
+                <div style="font-size: 40px; margin-bottom: 15px;">🐾</div>
+                <h3>Мангуст накрывает на стол...</h3>
+                <p>Загружаем свежее меню.</p>
+            </div>
+        `;
+        return;
+    }
+
+    if (loadError) {
+        productsContainer.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px 20px;">
+                <div style="font-size: 40px; margin-bottom: 15px;">😿</div>
+                <h3>Не удалось загрузить меню</h3>
+                <p>Попробуй обновить страницу чуть позже.</p>
+                <button
+                    class="primary-button"
+                    id="retry-menu"
+                    style="margin-top: 20px;"
+                >
+                    Повторить загрузку ↻
+                </button>
+            </div>
+        `;
+        return;
+    }
+
     const filteredProducts = products.filter(product => {
         return activeCategory === 'all' ||
             product.category === activeCategory;
     });
 
-    productsContainer.innerHTML = filteredProducts.map(product => `
-        <article class="product-card ${!product.available ? 'unavailable' : ''}">
-
-            <div class="product-image">
-
-                <span class="product-emoji">
-                    ${product.emoji}
-                </span>
-
-                <img
-                    src="${product.image}"
-                    alt="${product.name}"
-                    class="product-photo"
-                >
-
-                ${product.badge ? `
-                    <span class="product-badge">
-                        ${product.badge}
-                    </span>
-                ` : ''}
-
-                ${!product.available ? `
-                    <div class="unavailable-label">
-                        Временно нет в наличии
-                    </div>
-                ` : ''}
-
+    if (!filteredProducts.length) {
+        productsContainer.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px 20px;">
+                <div style="font-size: 40px; margin-bottom: 15px;">🍽️</div>
+                <h3>Пока здесь пусто</h3>
+                <p>Мангуст скоро приготовит что-нибудь вкусное!</p>
             </div>
+        `;
+        return;
+    }
 
-            <div class="product-info">
-                <h3>${product.name}</h3>
-                <p>${product.description}</p>
+    productsContainer.innerHTML = filteredProducts.map(product => {
 
-                <div class="product-bottom">
+        const imageURL = safeImageURL(product.image);
 
-                    <div class="product-price">
-                        ${product.price} ₽
-                    </div>
+        return `
+            <article class="product-card ${!product.available ? 'unavailable' : ''}">
 
-                    <button
-                        class="add-button"
-                        data-add="${product.id}"
-                        ${!product.available ? 'disabled' : ''}
-                    >
-                        ${product.available ? '+ Добавить' : 'Недоступно'}
-                    </button>
+                <div class="product-image">
+
+                    <span class="product-emoji">
+                        ${escapeHTML(product.emoji)}
+                    </span>
+
+                    ${imageURL ? `
+                        <img
+                            src="${escapeHTML(imageURL)}"
+                            alt="${escapeHTML(product.name)}"
+                            class="product-photo"
+                            loading="lazy"
+                        >
+                    ` : ''}
+
+                    ${product.badge ? `
+                        <span class="product-badge">
+                            ${escapeHTML(product.badge)}
+                        </span>
+                    ` : ''}
+
+                    ${!product.available ? `
+                        <div class="unavailable-label">
+                            Временно нет в наличии
+                        </div>
+                    ` : ''}
 
                 </div>
-            </div>
 
-        </article>
-    `).join('');
+                <div class="product-info">
+
+                    <h3>${escapeHTML(product.name)}</h3>
+
+                    <p>${escapeHTML(product.description)}</p>
+
+                    <div class="product-bottom">
+
+                        <div class="product-price">
+                            ${escapeHTML(product.price)} ₽
+                        </div>
+
+                        <button
+                            class="add-button"
+                            data-add="${product.id}"
+                            ${!product.available ? 'disabled' : ''}
+                        >
+                            ${product.available ? '+ Добавить' : 'Недоступно'}
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+        `;
+    }).join('');
 
     // Если фотография не загрузилась, оставляем эмодзи
 
@@ -100,14 +250,11 @@ function renderProducts() {
             image.style.display = 'none';
         });
     });
-
-    if (!filteredProducts.length) {
-        productsContainer.innerHTML =
-            '<p>В этой категории пока ничего нет.</p>';
-    }
 }
 
+// ==========================================
 // ДОБАВЛЕНИЕ В КОРЗИНУ
+// ==========================================
 
 function addToCart(id) {
     const product = products.find(item => item.id === id);
@@ -118,9 +265,12 @@ function addToCart(id) {
     renderCart();
 }
 
-// ОТОБРАЖЕНИЕ КОРЗИНЫ
+// ==========================================
+// КОРЗИНА
+// ==========================================
 
 function renderCart() {
+
     cartCount.textContent = cart.getCount();
     cartTotal.textContent = `${cart.getTotal()} ₽`;
 
@@ -138,8 +288,11 @@ function renderCart() {
         <div class="cart-item">
 
             <div class="cart-item-info">
-                <strong>${item.emoji} ${item.name}</strong>
-                <span>${item.price} ₽ за штуку</span>
+                <strong>
+                    ${escapeHTML(item.emoji)} ${escapeHTML(item.name)}
+                </strong>
+
+                <span>${escapeHTML(item.price)} ₽ за штуку</span>
             </div>
 
             <div class="quantity-controls">
@@ -152,9 +305,12 @@ function renderCart() {
     `).join('');
 }
 
+// ==========================================
 // ПЕРЕКЛЮЧЕНИЕ КАТЕГОРИЙ
+// ==========================================
 
 categoriesContainer.addEventListener('click', event => {
+
     const button = event.target.closest('[data-category]');
 
     if (!button) return;
@@ -165,9 +321,17 @@ categoriesContainer.addEventListener('click', event => {
     renderProducts();
 });
 
+// ==========================================
 // ДОБАВЛЕНИЕ ТОВАРОВ
+// ==========================================
 
 productsContainer.addEventListener('click', event => {
+
+    if (event.target.closest('#retry-menu')) {
+        loadProducts();
+        return;
+    }
+
     const button = event.target.closest('[data-add]');
 
     if (!button) return;
@@ -175,9 +339,12 @@ productsContainer.addEventListener('click', event => {
     addToCart(Number(button.dataset.add));
 });
 
+// ==========================================
 // ИЗМЕНЕНИЕ КОЛИЧЕСТВА
+// ==========================================
 
 cartItemsContainer.addEventListener('click', event => {
+
     const plus = event.target.closest('[data-plus]');
     const minus = event.target.closest('[data-minus]');
 
@@ -192,13 +359,17 @@ cartItemsContainer.addEventListener('click', event => {
     renderCart();
 });
 
+// ==========================================
 // ОТКРЫТИЕ КОРЗИНЫ
+// ==========================================
 
 document.getElementById('cart-toggle').addEventListener('click', () => {
     cartOverlay.classList.add('open');
 });
 
+// ==========================================
 // ЗАКРЫТИЕ КОРЗИНЫ
+// ==========================================
 
 document.getElementById('cart-close').addEventListener('click', () => {
     cartOverlay.classList.remove('open');
@@ -210,9 +381,12 @@ cartOverlay.addEventListener('click', event => {
     }
 });
 
+// ==========================================
 // ОФОРМЛЕНИЕ ЗАКАЗА
+// ==========================================
 
 document.getElementById('order-button').addEventListener('click', () => {
+
     if (!cart.items.length) {
         alert('Сначала добавь что-нибудь в корзину!');
         return;
@@ -241,18 +415,15 @@ document.getElementById('order-button').addEventListener('click', () => {
     });
 });
 
-// ЗАПУСК САЙТА
-
-renderCategories();
-renderProducts();
-renderCart();
-
+// ==========================================
 // МОБИЛЬНАЯ НАВИГАЦИЯ
+// ==========================================
 
 const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
 const mainNavigation = document.getElementById('main-navigation');
 
 mobileMenuToggle.addEventListener('click', () => {
+
     const isOpen = mainNavigation.classList.toggle('open');
 
     mobileMenuToggle.classList.toggle('active', isOpen);
@@ -260,9 +431,20 @@ mobileMenuToggle.addEventListener('click', () => {
 });
 
 mainNavigation.querySelectorAll('a').forEach(link => {
+
     link.addEventListener('click', () => {
+
         mainNavigation.classList.remove('open');
         mobileMenuToggle.classList.remove('active');
+
         mobileMenuToggle.setAttribute('aria-expanded', 'false');
     });
 });
+
+// ==========================================
+// ЗАПУСК
+// ==========================================
+
+renderCategories();
+renderCart();
+loadProducts();
