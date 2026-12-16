@@ -1,11 +1,14 @@
-export const categories = [
+(function () {
+  'use strict';
+
+const categories = [
     { id: 'all', name: 'Всё меню' },
     { id: 'drinks', name: '🥤 Напитки' },
     { id: 'food', name: '🍲 Еда' },
     { id: 'snacks', name: '🍪 Перекусы' }
 ];
 
-export const products = [
+const products = [
     {
         id: 1,
         name: 'Чёрный чай',
@@ -73,3 +76,6 @@ export const products = [
         available: true
     }
 ];
+
+window.VkusnoData = { categories, products };
+})();

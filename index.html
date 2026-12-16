@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -8,13 +7,24 @@
     <title>Вкусно от мангуста — домашний ресторан</title>
     <meta name="description" content="Домашний ресторан Родиона. Вкусная еда, приготовленная с душой!">
 
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Вкусно от мангуста — домашний ресторан">
+    <meta property="og:description" content="Домашняя еда с характером, щедрые порции и настроение, которое хочется забрать с собой.">
+    <meta property="og:url" content="https://spodzh.github.io/vkusnootmangusta/">
+    <meta property="og:image" content="https://spodzh.github.io/vkusnootmangusta/assets/images/mascot/mongoose-chef.png">
+    <meta name="twitter:card" content="summary_large_image">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&family=Paytone+One&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/css/style.css?v=5">
+    <link rel="stylesheet" href="assets/css/style.css?v=11">
 
-    <script type="module" src="assets/js/app.js?v=3"></script>
+    <script defer src="assets/js/data.js?v=1"></script>
+    <script defer src="assets/js/cart.js?v=2"></script>
+    <script defer src="assets/js/app.js?v=10"></script>
 </head>
 <body>
 
@@ -26,20 +36,20 @@
                 <span class="logo-name">Вкусно от <b>мангуста</b></span>
             </a>
 
-<button class="mobile-menu-toggle" id="mobile-menu-toggle"
-        aria-label="Открыть меню" aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-</button>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle"
+                    aria-label="Открыть меню" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-<nav class="navigation" id="main-navigation">
-    <a href="#menu">Меню</a>
-    <a href="#about">О ресторане</a>
-    <a href="#management">Наша команда</a>
-</nav>
+            <nav class="navigation" id="main-navigation">
+                <a href="#menu">Меню</a>
+                <a href="#about">О ресторане</a>
+                <a href="#management">Наша команда</a>
+            </nav>
 
-            <button class="cart-button" id="cart-toggle">
+            <button class="cart-button" id="cart-toggle" aria-label="Открыть корзину">
                 <span class="cart-icon">🛒</span>
                 <span>Корзина</span>
                 <span id="cart-count">0</span>
@@ -50,12 +60,14 @@
 
     <main>
 
-        <!-- HERO -->
-
         <section class="hero">
             <div class="container hero-content">
 
-                <div class="hero-text">
+                <div class="hero-text hero-letter">
+                    <div class="letter-top">
+                        <span>Записка от шефа</span>
+                        <span>№ 01 / кухня</span>
+                    </div>
 
                     <div class="hero-label">
                         <span class="status-dot"></span>
@@ -88,11 +100,15 @@
                         С любовью приготовлено. С удовольствием съедено.
                     </div>
 
+                    <div class="letter-sign">По поварскому делу,</div>
                 </div>
 
                 <div class="hero-visual">
 
                     <div class="hero-image-frame">
+                        <span class="frame-tape frame-tape-one"></span>
+                        <span class="frame-tape frame-tape-two"></span>
+
                         <img
                             src="assets/images/mascot/mongoose-chef.png"
                             alt="Мангуст — шеф-повар ресторана"
@@ -123,9 +139,6 @@
             <div class="hero-bottom-line"></div>
         </section>
 
-
-        <!-- ADVANTAGES -->
-
         <section class="advantages">
             <div class="container advantages-grid">
 
@@ -135,6 +148,7 @@
                         <strong>Домашняя кухня</strong>
                         <small>Просто, вкусно и с душой</small>
                     </div>
+                    <span class="advantage-mark">01</span>
                 </div>
 
                 <div class="advantage">
@@ -143,6 +157,7 @@
                         <strong>С любовью</strong>
                         <small>Каждое блюдо особенное</small>
                     </div>
+                    <span class="advantage-mark">02</span>
                 </div>
 
                 <div class="advantage">
@@ -151,16 +166,14 @@
                         <strong>Под контролем мангуста</strong>
                         <small>За качество отвечает шеф</small>
                     </div>
+                    <span class="advantage-mark">03</span>
                 </div>
 
             </div>
         </section>
 
-
-        <!-- MENU -->
-
         <section class="menu-section" id="menu">
-            <div class="container">
+            <div class="container recipe-sheet">
 
                 <div class="section-topline">
                     <span class="eyebrow">НАША КУХНЯ</span>
@@ -179,13 +192,15 @@
                     </div>
                 </div>
 
-                <div class="categories" id="categories">
-                    <!-- Категории создаются через JavaScript -->
+                <div class="menu-search">
+                    <input type="search" id="menu-search" placeholder="Поиск по меню..." aria-label="Поиск по меню">
                 </div>
 
-                <div class="products-grid" id="products">
-                    <!-- Блюда создаются через JavaScript -->
+                <div class="recipe-tabs">
+                    <div class="categories" id="categories"></div>
                 </div>
+
+                <div class="products-grid" id="products"></div>
 
                 <div class="menu-bottom-note">
                     <span>🐾</span>
@@ -195,8 +210,47 @@
             </div>
         </section>
 
+        <section class="how-section" id="how">
+            <div class="container">
 
-        <!-- ABOUT -->
+                <div class="section-topline">
+                    <span class="eyebrow">ПОРЯДОК ДЕЛ</span>
+                    <span class="section-number">02 / КАК ЗАКАЗАТЬ</span>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Три шага до <span>вкусного</span></h2>
+                        <p>Ничего сложного: выбрал, написал имя, забрал ужин.</p>
+                    </div>
+
+                    <div class="how-note">
+                        Мангуст всё проверит<br>перед отправкой
+                    </div>
+                </div>
+
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <span class="step-number">01</span>
+                        <h3>Открой меню</h3>
+                        <p>Выбери категорию и посмотри, что сегодня готовит кухня.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">02</span>
+                        <h3>Собери корзину</h3>
+                        <p>Добавь блюда, подправь количество и напиши своё имя.</p>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">03</span>
+                        <h3>Оформи заказ</h3>
+                        <p>Нажми кнопку — Родион получит заказ, а мангуст одобрит.</p>
+                    </article>
+                </div>
+
+            </div>
+        </section>
 
         <section class="about-section" id="about">
             <div class="container about-layout">
@@ -216,7 +270,7 @@
 
                 <div class="about-content">
 
-                    <span class="eyebrow">02 / НАША ИСТОРИЯ</span>
+                    <span class="eyebrow">03 / ДНЕВНИК КУХНИ</span>
 
                     <h2>
                         Своя кухня.<br>
@@ -245,14 +299,11 @@
             </div>
         </section>
 
-
-        <!-- MANAGEMENT -->
-
         <section class="management-section" id="management">
             <div class="container">
 
                 <div class="management-heading">
-                    <span class="eyebrow">03 / РУКОВОДСТВО</span>
+                    <span class="eyebrow">04 / ВИЗИТКА</span>
                     <h2>У руля — <span>Родион.</span></h2>
                     <p>Знакомьтесь — тот, кто здесь главный.</p>
                 </div>
@@ -301,59 +352,61 @@
             </div>
         </section>
 
-
-        <!-- FOOTER -->
-
-        <footer class="footer">
-            <div class="container">
-
-                <div class="footer-main">
-
-                    <a href="#" class="logo footer-logo">
-                        <span class="logo-mark">🐾</span>
-                        <span class="logo-name">Вкусно от <b>мангуста</b></span>
-                    </a>
-
-                    <p>
-                        Домашняя кухня с характером.<br>
-                        Под присмотром Родиона и мангуста.
-                    </p>
-
-                    <a href="#menu" class="footer-link">
-                        Вернуться к меню ↑
-                    </a>
-
-                </div>
-
-                <div class="footer-bottom">
-                    <span>© 2026 Вкусно от мангуста</span>
-                    <span>Приготовлено с любовью 🐾</span>
-                </div>
-
-            </div>
-        </footer>
-
     </main>
 
+    <footer class="footer">
+        <div class="container">
 
-    <!-- CART -->
+            <div class="footer-main">
+
+                <a href="#" class="logo footer-logo">
+                    <span class="logo-mark">🐾</span>
+                    <span class="logo-name">Вкусно от <b>мангуста</b></span>
+                </a>
+
+                <p>
+                    Домашняя кухня с характером.<br>
+                    Под присмотром Родиона и мангуста.
+                </p>
+
+                <a href="#menu" class="footer-link">
+                    Вернуться к меню ↑
+                </a>
+
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Вкусно от мангуста</span>
+                <span>Приготовлено с любовью 🐾</span>
+            </div>
+
+        </div>
+    </footer>
 
     <div class="cart-overlay" id="cart-overlay">
 
         <div class="cart-panel">
+            <span class="cart-tape"></span>
 
             <div class="cart-header">
                 <div>
                     <span class="eyebrow">ВАШ ВЫБОР</span>
-                    <h2>Корзина</h2>
+                    <h2>Тетрадь заказа</h2>
                 </div>
 
                 <button id="cart-close" class="close-button" aria-label="Закрыть корзину">✕</button>
             </div>
 
-            <div class="cart-items" id="cart-items">
-                <!-- Товары корзины -->
-            </div>
+            <section class="last-order" id="last-order" hidden>
+                <div class="last-order-head"><span class="eyebrow">МОЙ ПОСЛЕДНИЙ ЗАКАЗ</span></div>
+                <div class="last-order-body" id="last-order-body"></div>
+                <div class="last-order-actions">
+                    <button id="last-order-refresh" class="secondary-button" type="button">Обновить</button>
+                    <button id="last-order-forget" class="secondary-button" type="button">Забыть</button>
+                </div>
+            </section>
+
+            <div class="cart-items" id="cart-items"></div>
 
             <div class="cart-footer">
 
@@ -361,6 +414,8 @@
                     <span>Итого</span>
                     <strong id="cart-total">0 ₽</strong>
                 </div>
+
+                <input type="text" id="order-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
 
                 <label class="cart-label" for="customer-name">Как к тебе обращаться?</label>
 
@@ -383,6 +438,8 @@
                     Оформить заказ <span>→</span>
                 </button>
 
+                <p class="cart-order-status" id="cart-order-status" role="status" aria-live="polite"></p>
+
                 <p class="cart-footnote">🐾 Спасибо, что выбираешь нас!</p>
 
             </div>
@@ -390,6 +447,9 @@
         </div>
 
     </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="Наверх">↑</button>
 
 </body>
 </html>
