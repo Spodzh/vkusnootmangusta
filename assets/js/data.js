@@ -3,9 +3,9 @@
 
 const categories = [
     { id: 'all', name: 'Всё меню' },
-    { id: 'drinks', name: '🥤 Напитки' },
-    { id: 'food', name: '🍲 Еда' },
-    { id: 'snacks', name: '🍪 Перекусы' }
+    { id: 'drinks', name: 'Напитки' },
+    { id: 'food', name: 'Еда' },
+    { id: 'snacks', name: 'Перекусы' }
 ];
 
 const products = [

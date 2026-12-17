@@ -11,13 +11,38 @@ const { Cart } = window.VkusnoCart;
 
 const API_URL = 'https://vkusnootmangusta.ernest-chanel.workers.dev/api/products';
 const ORDERS_API_URL = API_URL.replace(/\/products\/?$/, '/orders');
+const CURRENCY = 'Br';
 const LAST_ORDER_KEY = 'vkusno_last_order_v1';
+
 const ORDER_STATUS_LABELS = {
-    new: '🆕 Новый',
-    cooking: '🍳 Готовится',
-    delivered: '🚚 Доставлен',
-    cancelled: '❌ Отменён'
+    new: 'Новый',
+    cooking: 'Готовится',
+    delivered: 'Доставлен',
+    cancelled: 'Отменён'
 };
+
+const ORDER_STATUS_ICONS = {
+    new: 'star',
+    cooking: 'pan',
+    delivered: 'sleigh',
+    cancelled: 'ban'
+};
+
+const CATEGORY_ICONS = {
+    all: 'paw',
+    drinks: 'cocoa',
+    food: 'bowl',
+    snacks: 'cookie'
+};
+
+const PRODUCT_ICONS = [
+    { pattern: /чай|tea/i, icon: 'cocoa' },
+    { pattern: /кофе|капучино|латте|coffee/i, icon: 'cocoa' },
+    { pattern: /суп|борщ|салат|bowl/i, icon: 'bowl' },
+    { pattern: /картош|fries|хруст/i, icon: 'fire' },
+    { pattern: /печень|cookie|десерт|торт|cake/i, icon: 'cookie' },
+    { pattern: /бутерброд|сэндвич|sandwich/i, icon: 'utensils' }
+];
 
 const cart = new Cart();
 
@@ -56,26 +81,8 @@ let isSubmittingOrder = false;
 let lastOrderRequest = 0;
 let formStartedAt = null;
 let searchQuery = '';
-
-function setOrderStatus(text, type) {
-    if (!orderStatus) return;
-    orderStatus.textContent = text;
-    orderStatus.className = 'cart-order-status' + (type ? ' ' + type : '');
-}
-
-function showToast(message) {
-    if (!toastContainer) return;
-
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.textContent = message;
-    toastContainer.appendChild(toast);
-
-    setTimeout(() => {
-        toast.classList.add('hide');
-        setTimeout(() => toast.remove(), 200);
-    }, 2500);
-}
+let previousCartCount = cart.getCount();
+let productCardsObserver = null;
 
 // ==========================================
 // БЕЗОПАСНОЕ ОТОБРАЖЕНИЕ ТЕКСТА
@@ -91,7 +98,26 @@ function escapeHTML(value) {
     })[char]);
 }
 
+function svgIcon(name, className = 'icon') {
+    const iconName = String(name || 'cloche');
+    const safeName = /^[a-z0-9-]+$/.test(iconName) ? iconName : 'cloche';
+    const safeClass = /^[a-z0-9 _-]+$/i.test(String(className)) ? String(className) : 'icon';
+
+    return `<svg class="${safeClass}" aria-hidden="true"><use href="#icon-${safeName}"></use></svg>`;
+}
+
+function iconForProduct(product) {
+    const name = String(product?.name || '');
+    const matched = PRODUCT_ICONS.find(item => item.pattern.test(name));
+
+    if (matched) return matched.icon;
+
+    return CATEGORY_ICONS[product?.category] || 'cloche';
+}
+
 function safeImageURL(value) {
+    if (!value) return '';
+
     try {
         const url = new URL(value, window.location.href);
 
@@ -103,6 +129,33 @@ function safeImageURL(value) {
     }
 
     return '';
+}
+
+function setOrderStatus(text, type, iconName) {
+    if (!orderStatus) return;
+
+    const message = escapeHTML(text);
+
+    orderStatus.className = 'cart-order-status' + (type ? ' ' + type : '');
+    orderStatus.innerHTML = iconName
+        ? `${svgIcon(iconName, 'icon icon-inline status-icon')}<span>${message}</span>`
+        : message;
+}
+
+function showToast(message, iconName) {
+    if (!toastContainer) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = iconName
+        ? `${svgIcon(iconName, 'icon icon-inline toast-icon')}<span>${escapeHTML(message)}</span>`
+        : escapeHTML(message);
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 200);
+    }, 2500);
 }
 
 // ==========================================
@@ -130,13 +183,15 @@ function forgetLastOrder() {
 function renderLastOrder(data) {
     if (!lastOrderBody) return;
 
+    const statusKey = ORDER_STATUS_LABELS[data.status] ? data.status : '';
     const status = ORDER_STATUS_LABELS[data.status] || data.status || 'Неизвестен';
+    const statusIcon = ORDER_STATUS_ICONS[statusKey] || 'clock';
+
     const itemsSource = Array.isArray(data.items)
         ? data.items.map(item => {
-            const emoji = item.emoji || '🍽️';
             const name = item.name || 'Блюдо';
             const quantity = Number(item.quantity) || 0;
-            return `${emoji} ${name} × ${quantity}`;
+            return `${name} — ${quantity} шт.`;
         }).join(', ')
         : '—';
 
@@ -146,7 +201,9 @@ function renderLastOrder(data) {
         : itemChars.join('');
 
     lastOrderBody.innerHTML = `
-        <strong>№${escapeHTML(data.id)}</strong> · ${escapeHTML(status)} · ${escapeHTML(data.total ?? 0)} ₽<br>
+        <strong>№${escapeHTML(data.id)}</strong>
+        <span class="last-order-status">${svgIcon(statusIcon, 'icon icon-inline')}${escapeHTML(status)}</span>
+        <span class="last-order-total">${escapeHTML(data.total ?? 0)} ${CURRENCY}</span><br>
         <span>${escapeHTML(itemsText)}</span>
     `;
 }
@@ -269,11 +326,9 @@ async function loadProducts() {
             ...product,
             id: Number(product.id),
             price: Number(product.price),
-            available: Boolean(product.available),
-            emoji: product.emoji || '🍽️',
+            emoji: '',
             image: product.image || product.image_url || '',
-            badge: product.badge || '',
-            description: product.description || ''
+            badge: product.badge || ''
         }));
 
         isLoading = false;
@@ -302,7 +357,8 @@ function renderCategories() {
             class="category-button ${activeCategory === category.id ? 'active' : ''}"
             data-category="${escapeHTML(category.id)}"
         >
-            ${escapeHTML(category.name)}
+            ${svgIcon(CATEGORY_ICONS[category.id] || 'paw', 'icon icon-category')}
+            <span>${escapeHTML(category.name)}</span>
         </button>
     `).join('');
 }
@@ -311,58 +367,110 @@ function renderCategories() {
 // КАРТОЧКИ БЛЮД
 // ==========================================
 
+const SKELETON_CARDS_HTML = Array.from({ length: 6 }, () => `
+    <div class="product-card skeleton-card" aria-hidden="true">
+        <div class="product-image skeleton-block"></div>
+        <div class="product-info">
+            <div class="skeleton-line skeleton-line-title"></div>
+            <div class="skeleton-line skeleton-line-short"></div>
+            <div class="product-bottom">
+                <div class="skeleton-line skeleton-line-price"></div>
+                <div class="skeleton-line skeleton-line-button"></div>
+            </div>
+        </div>
+    </div>
+`).join('');
+
+function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function disconnectProductCardsObserver() {
+    if (!productCardsObserver) return;
+
+    productCardsObserver.disconnect();
+    productCardsObserver = null;
+}
+
+function observeProductCards() {
+    const cards = productsContainer.querySelectorAll('.product-card');
+
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+        cards.forEach(card => card.classList.add('revealed'));
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.12 });
+
+    productCardsObserver = observer;
+
+    cards.forEach(card => {
+        card.classList.add('reveal');
+        observer.observe(card);
+    });
+}
+
 function renderProducts() {
+    disconnectProductCardsObserver();
 
     if (isLoading) {
-        productsContainer.innerHTML = `
-            <div class="menu-state">
-                <div class="menu-state-icon">🐾</div>
-                <h3>Мангуст накрывает на стол...</h3>
-                <p>Загружаем свежее меню.</p>
-            </div>
-        `;
+        productsContainer.innerHTML = SKELETON_CARDS_HTML;
+        observeProductCards();
         return;
     }
 
     if (loadError) {
         productsContainer.innerHTML = `
             <div class="menu-state">
-                <div class="menu-state-icon">😿</div>
+                <div class="menu-state-icon">${svgIcon('sad', 'icon icon-state')}</div>
                 <h3>Не удалось загрузить меню</h3>
                 <p>Попробуй обновить страницу чуть позже.</p>
                 <button
                     class="primary-button"
                     id="retry-menu"
                 >
-                    Повторить загрузку ↻
+                    ${svgIcon('refresh', 'icon icon-inline')}
+                    <span>Повторить загрузку</span>
                 </button>
             </div>
         `;
+        observeProductCards();
         return;
     }
 
+    const normalizedSearchQuery = searchQuery.toLowerCase();
+
     const filteredProducts = products.filter(product => {
         return (activeCategory === 'all' || product.category === activeCategory) &&
-            (!searchQuery || `${product.name} ${product.description || ''}`.toLowerCase().includes(searchQuery.toLowerCase()));
+            (!normalizedSearchQuery || String(product.name || '').toLowerCase().includes(normalizedSearchQuery));
     });
 
     if (!filteredProducts.length) {
         if (searchQuery) {
             productsContainer.innerHTML = `
                 <div class="menu-state">
-                    <div class="menu-state-icon">🔍</div>
+                    <div class="menu-state-icon">${svgIcon('search', 'icon icon-state')}</div>
                     <h3>Ничего не найдено</h3>
                     <p>Попробуй изменить запрос</p>
                 </div>
             `;
+            observeProductCards();
         } else {
             productsContainer.innerHTML = `
                 <div class="menu-state">
-                    <div class="menu-state-icon">🍽️</div>
+                    <div class="menu-state-icon">${svgIcon('cloche', 'icon icon-state')}</div>
                     <h3>Пока здесь пусто</h3>
                     <p>Мангуст скоро приготовит что-нибудь вкусное!</p>
                 </div>
             `;
+            observeProductCards();
         }
         return;
     }
@@ -372,12 +480,12 @@ function renderProducts() {
         const imageURL = safeImageURL(product.image);
 
         return `
-            <article class="product-card ${!product.available ? 'unavailable' : ''}">
+            <article class="product-card">
 
                 <div class="product-image">
 
                     <span class="product-emoji">
-                        ${escapeHTML(product.emoji)}
+                        ${svgIcon(iconForProduct(product), 'icon icon-product')}
                     </span>
 
                     ${imageURL ? `
@@ -395,32 +503,24 @@ function renderProducts() {
                         </span>
                     ` : ''}
 
-                    ${!product.available ? `
-                        <div class="unavailable-label">
-                            Временно нет в наличии
-                        </div>
-                    ` : ''}
-
                 </div>
 
                 <div class="product-info">
 
                     <h3>${escapeHTML(product.name)}</h3>
 
-                    <p>${escapeHTML(product.description)}</p>
-
                     <div class="product-bottom">
 
                         <div class="product-price">
-                            ${escapeHTML(product.price)} ₽
+                            ${escapeHTML(product.price)} ${CURRENCY}
                         </div>
 
                         <button
                             class="add-button"
                             data-add="${product.id}"
-                            ${!product.available ? 'disabled' : ''}
                         >
-                            ${product.available ? '+ Добавить' : 'Недоступно'}
+                            ${svgIcon('plus', 'icon icon-inline')}
+                            <span>Добавить</span>
                         </button>
 
                     </div>
@@ -431,8 +531,6 @@ function renderProducts() {
         `;
     }).join('');
 
-    // Если фотография не загрузилась, оставляем эмодзи
-
     productsContainer.querySelectorAll('.product-photo').forEach(image => {
         image.addEventListener('load', () => {
             image.classList.add('loaded');
@@ -442,6 +540,8 @@ function renderProducts() {
             image.style.display = 'none';
         });
     });
+
+    observeProductCards();
 }
 
 // ==========================================
@@ -451,11 +551,11 @@ function renderProducts() {
 function addToCart(id) {
     const product = products.find(item => item.id === id);
 
-    if (!product || !product.available) return;
+    if (!product) return;
 
     cart.add(product);
     renderCart();
-    showToast(`Добавлено: ${product.name}`);
+    showToast(`Добавлено: ${product.name}`, 'plus');
 }
 
 // ==========================================
@@ -464,13 +564,23 @@ function addToCart(id) {
 
 function renderCart() {
 
-    cartCount.textContent = cart.getCount();
-    cartTotal.textContent = `${cart.getTotal()} ₽`;
+    const count = cart.getCount();
+
+    cartCount.textContent = count;
+    cartTotal.textContent = `${cart.getTotal()} ${CURRENCY}`;
+
+    if (count !== previousCartCount && count > 0) {
+        cartCount.classList.remove('pulse');
+        void cartCount.offsetWidth;
+        cartCount.classList.add('pulse');
+    }
+
+    previousCartCount = count;
 
     if (!cart.items.length) {
         cartItemsContainer.innerHTML = `
             <div class="empty-cart">
-                <div style="font-size: 45px">🛒</div>
+                <div class="empty-cart-icon">${svgIcon('cart', 'icon icon-lg')}</div>
                 <p>Корзина пока пустая</p>
             </div>
         `;
@@ -482,16 +592,17 @@ function renderCart() {
 
             <div class="cart-item-info">
                 <strong>
-                    ${escapeHTML(item.emoji)} ${escapeHTML(item.name)}
+                    ${svgIcon(iconForProduct(item), 'icon icon-inline icon-cart-item')}
+                    ${escapeHTML(item.name)}
                 </strong>
 
-                <span>${escapeHTML(item.price)} ₽ за штуку</span>
+                <span>${escapeHTML(item.price)} ${CURRENCY} за штуку</span>
             </div>
 
             <div class="quantity-controls">
-                <button data-minus="${item.id}">−</button>
+                <button data-minus="${item.id}" aria-label="Уменьшить количество">${svgIcon('minus', 'icon')}</button>
                 <span>${item.quantity}</span>
-                <button data-plus="${item.id}">+</button>
+                <button data-plus="${item.id}" aria-label="Увеличить количество">${svgIcon('plus', 'icon')}</button>
             </div>
 
         </div>
@@ -607,14 +718,14 @@ orderButton.addEventListener('click', async () => {
     }
 
     if (!cart.items.length) {
-        setOrderStatus('Сначала добавь что-нибудь в корзину!', 'error');
+        setOrderStatus('Сначала добавь что-нибудь в корзину!', 'error', 'cart');
         return;
     }
 
     const name = customerNameInput.value.trim();
 
     if (!name) {
-        setOrderStatus('Ошибка, напиши своё имя.', 'error');
+        setOrderStatus('Ошибка, напиши своё имя.', 'error', 'sad');
         return;
     }
 
@@ -626,7 +737,7 @@ orderButton.addEventListener('click', async () => {
 
     isSubmittingOrder = true;
     orderButton.disabled = true;
-    orderButton.textContent = 'Отправляем...';
+    orderButton.innerHTML = `<span>Отправляем...</span>${svgIcon('clock', 'icon icon-inline')}`;
     setOrderStatus('', '');
 
     try {
@@ -659,7 +770,7 @@ orderButton.addEventListener('click', async () => {
         renderCart();
         customerNameInput.value = '';
         orderCommentInput.value = '';
-        setOrderStatus(`Заказ №${data.orderId} оформлен! Сумма: ${data.total} ₽. Родион уже получил заказ.`, 'success');
+        setOrderStatus(`Заказ №${data.orderId} оформлен! Сумма: ${data.total} ${CURRENCY}. Родион уже получил заказ.`, 'success', 'star');
         formStartedAt = null;
 
         try {
@@ -675,11 +786,11 @@ orderButton.addEventListener('click', async () => {
         console.log('Ответ заказа:', data);
     } catch (error) {
         console.error('Ошибка заказа:', error);
-        setOrderStatus('Не удалось оформить заказ: ' + error.message, 'error');
+        setOrderStatus('Не удалось оформить заказ: ' + error.message, 'error', 'ban');
     } finally {
         isSubmittingOrder = false;
         orderButton.disabled = false;
-        orderButton.innerHTML = 'Оформить заказ <span>→</span>';
+        orderButton.innerHTML = `<span>Оформить заказ</span><span class="order-arrow">${svgIcon('arrow-right', 'icon icon-inline')}</span>`;
     }
 });
 
